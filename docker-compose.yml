@@ -1,7 +1,7 @@
 name: pasturevision
 services:
   postgres:
-    image: postgis/postgis:17-3.5
+    image: imresamu/postgis:17-3.5
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-pasturevision}
       POSTGRES_USER: ${POSTGRES_USER:-pasturevision}
