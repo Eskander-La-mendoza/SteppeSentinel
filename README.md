@@ -1,15 +1,15 @@
-# Steppe Sentinel — инструкция для Арсения
+# Steppe Sentinel: инструкция по установке и запуску
 
-Арсений, этот файл объясняет проект простыми словами: из каких частей он состоит, что записать в `.env`, как запустить свою базу данных и как подключить свой аккаунт Copernicus.
+Здесь описано, из каких частей состоит проект, что записать в `.env`, как запустить базу данных и как подключить аккаунт Copernicus.
 
 ## Что делает проект
 
 Steppe Sentinel помогает наблюдать за пастбищами по спутниковым снимкам Sentinel-2.
 
-Обычный порядок работы такой:
+Обычный порядок работы:
 
-1. Пользователь регистрируется или входит в систему.
-2. На карте рисует границу пастбища.
+1. Вы регистрируетесь или входите в систему.
+2. Рисуете на карте границу пастбища.
 3. Система ищет снимки Sentinel-2 за выбранный год.
 4. Фоновый обработчик загружает спектральные каналы и считает NDVI и NDMI.
 5. Результат сохраняется в PostgreSQL.
@@ -21,7 +21,7 @@ NDVI показывает активность зелёной раститель
 ## Структура проекта
 
 ```text
-arsenndvi/
+папка-проекта/
 ├── apps/
 │   ├── frontend/       интерфейс сайта Steppe Sentinel
 │   ├── backend/        REST API, регистрация, роли и работа с базой
@@ -41,38 +41,39 @@ arsenndvi/
 
 ### `frontend`
 
-Это всё, что Арсений видит в браузере: вход, карта, пастбища, NDVI/NDMI, ML-заключение, отчёты, настройки и управление пользователями. Интерфейс работает на русском, казахском и английском языках.
+Всё, что вы видите в браузере: вход, карта, пастбища, NDVI/NDMI, ML-заключение, отчёты, настройки и управление пользователями. Интерфейс работает на русском, казахском и английском языках.
 
 ### `backend`
 
-Backend принимает запросы от интерфейса, проверяет пользователя и роль, читает и записывает данные в PostgreSQL. Пароли сохраняются только в виде `scrypt`-хеша. Сессия передаётся через защищённую `HttpOnly` cookie.
+Принимает запросы от интерфейса, проверяет пользователя и роль, читает и записывает данные в PostgreSQL. Пароли сохраняются только в виде `scrypt`-хеша. Сессия передаётся через защищённую `HttpOnly` cookie.
 
 ### `worker`
 
-Worker выполняет долгую работу в фоне: ищет снимки, загружает каналы Sentinel-2, создаёт месячные композиты, считает индексы и запускает ML-анализ. Очередь задач хранится в Redis.
+Выполняет долгую работу в фоне: ищет снимки, загружает каналы Sentinel-2, создаёт месячные композиты, считает индексы и запускает ML-анализ. Очередь задач хранится в Redis.
 
 ### `postgres`
 
-PostgreSQL с расширением PostGIS хранит пользователей, полигоны пастбищ, спутниковые сцены, статистику и растры. Docker сохраняет базу в отдельном томе `postgres_data`, поэтому обычный перезапуск контейнеров данные не удаляет.
+PostgreSQL с расширением PostGIS хранит пользователей, полигоны пастбищ, спутниковые сцены, статистику и растры. База лежит в отдельном томе `postgres_data`, поэтому обычный перезапуск контейнеров данные не удаляет.
 
 ### `redis`
 
-Redis хранит очередь фоновых задач. Например, после нажатия «Найти Sentinel-2» backend добавляет задачу в Redis, а worker забирает и выполняет её.
+Хранит очередь фоновых задач. Например, после нажатия «Найти Sentinel-2» backend добавляет задачу в Redis, а worker забирает и выполняет её.
 
 ## Что нужно установить
 
-Арсений, для самого простого запуска нужны:
-
-- Docker Desktop;
-- Docker Compose, который уже входит в Docker Desktop;
+- Docker Desktop (Docker Compose уже входит в него);
 - минимум 4 ГБ свободной оперативной памяти;
 - свободные порты `3000` и `4000`.
 
-Node.js, PostgreSQL, Redis и GDAL отдельно устанавливать не требуется: Docker поднимет их сам.
+Node.js, PostgreSQL, Redis и GDAL отдельно устанавливать не нужно: Docker поднимет всё сам.
+
+## Как получить проект
+
+Распакуйте скачанный архив или клонируйте репозиторий. Откройте терминал в корне проекта, то есть в папке, где лежит `docker-compose.yml`. Все команды ниже выполняются из неё.
 
 ## Создание файла `.env`
 
-В корне проекта уже есть `.env.example`. Скопируй его в `.env`.
+В корне проекта есть `.env.example`. Скопируйте его в `.env`.
 
 PowerShell:
 
@@ -86,20 +87,20 @@ Linux или macOS:
 cp .env.example .env
 ```
 
-Файл `.env` содержит пароли и секрет Copernicus. Он уже добавлен в `.gitignore`. Не отправляй его в GitHub и не пересылай посторонним.
+Файл `.env` содержит ваши пароли и секрет Copernicus. Он добавлен в `.gitignore`. Не отправляйте его в GitHub и не пересылайте посторонним.
 
 ## Готовый `.env` для первого демонстрационного запуска
 
-С этим вариантом Copernicus пока не нужен. Система создаст демонстрационные спутниковые данные.
+С этим вариантом Copernicus пока не нужен: система создаст демонстрационные спутниковые данные.
 
 ```dotenv
 NODE_ENV=development
 DEMO_MODE=true
 
 POSTGRES_DB=steppe_sentinel
-POSTGRES_USER=arseniy
-POSTGRES_PASSWORD=CHANGE_ME_DB_PASSWORD_2026
-DATABASE_URL=postgresql://arseniy:CHANGE_ME_DB_PASSWORD_2026@postgres:5432/steppe_sentinel
+POSTGRES_USER=sentinel
+POSTGRES_PASSWORD=CHANGE_ME_DB_PASSWORD
+DATABASE_URL=postgresql://sentinel:CHANGE_ME_DB_PASSWORD@postgres:5432/steppe_sentinel
 REDIS_URL=redis://redis:6379
 
 API_PORT=4000
@@ -113,9 +114,9 @@ COPERNICUS_CLIENT_SECRET=
 COPERNICUS_TIMEOUT_MS=30000
 
 COOKIE_SECURE=false
-ADMIN_EMAIL=arseniy@example.com
-ADMIN_PASSWORD=CHANGE_ME_ADMIN_PASSWORD_2026
-ADMIN_NAME=Арсений
+ADMIN_EMAIL=admin@example.com
+ADMIN_PASSWORD=CHANGE_ME_ADMIN_PASSWORD_1
+ADMIN_NAME=Администратор
 
 MAX_POLYGON_AREA_HA=250000
 MAX_GEOMETRY_POINTS=5000
@@ -123,23 +124,25 @@ MAX_RASTER_BYTES=52428800
 WORKER_CONCURRENCY=2
 ```
 
-Арсений, обязательно замени:
+Обязательно замените:
 
-- `CHANGE_ME_DB_PASSWORD_2026` — в двух местах на один и тот же пароль базы;
-- `arseniy@example.com` — на свой email;
-- `CHANGE_ME_ADMIN_PASSWORD_2026` — на свой пароль администратора.
+- `CHANGE_ME_DB_PASSWORD` на свой пароль базы (в двух местах, одинаково);
+- `admin@example.com` на свой email;
+- `CHANGE_ME_ADMIN_PASSWORD_1` на свой пароль администратора.
 
 Пароль администратора должен содержать минимум 10 символов, хотя бы одну букву и одну цифру.
 
-## Как настроить свою базу PostgreSQL
+Эти настройки рассчитаны на запуск на своём компьютере. Не используйте их без изменений на общедоступном сервере.
 
-Для обычного запуска отдельный сервер PostgreSQL не нужен. Docker создаст личную локальную базу Арсения из этих четырёх строк:
+## Настройка базы PostgreSQL
+
+Для обычного запуска отдельный сервер PostgreSQL не нужен. Docker создаст локальную базу из этих строк:
 
 ```dotenv
 POSTGRES_DB=steppe_sentinel
-POSTGRES_USER=arseniy
-POSTGRES_PASSWORD=ТВОЙ_ПАРОЛЬ_БАЗЫ
-DATABASE_URL=postgresql://arseniy:ТВОЙ_ПАРОЛЬ_БАЗЫ@postgres:5432/steppe_sentinel
+POSTGRES_USER=sentinel
+POSTGRES_PASSWORD=ВАШ_ПАРОЛЬ_БАЗЫ
+DATABASE_URL=postgresql://sentinel:ВАШ_ПАРОЛЬ_БАЗЫ@postgres:5432/steppe_sentinel
 ```
 
 Значения должны совпадать:
@@ -147,9 +150,9 @@ DATABASE_URL=postgresql://arseniy:ТВОЙ_ПАРОЛЬ_БАЗЫ@postgres:5432/s
 - после `postgresql://` указывается `POSTGRES_USER`;
 - после двоеточия указывается `POSTGRES_PASSWORD`;
 - после `:5432/` указывается `POSTGRES_DB`;
-- слово `postgres` в адресе — это имя Docker-сервиса, его менять не нужно.
+- `postgres` в адресе — это имя Docker-сервиса, его менять не нужно.
 
-Для простоты используй в пароле базы латинские буквы, цифры, дефис и подчёркивание. Символы `@`, `:`, `/`, `#` внутри `DATABASE_URL` необходимо кодировать, поэтому при первом запуске лучше их не использовать.
+В пароле базы лучше использовать латинские буквы, цифры, дефис и подчёркивание. Символы `@`, `:`, `/`, `#` внутри `DATABASE_URL` необходимо кодировать.
 
 Таблицы создаются автоматически при запуске backend. Миграции лежат в `database/migrations`.
 
@@ -158,29 +161,26 @@ DATABASE_URL=postgresql://arseniy:ТВОЙ_ПАРОЛЬ_БАЗЫ@postgres:5432/s
 Внешняя база должна поддерживать PostGIS и `pgcrypto`. Для PostgreSQL на том же Windows-компьютере, когда backend работает внутри Docker, адрес обычно выглядит так:
 
 ```dotenv
-DATABASE_URL=postgresql://arseniy:ТВОЙ_ПАРОЛЬ@host.docker.internal:5432/steppe_sentinel
+DATABASE_URL=postgresql://ПОЛЬЗОВАТЕЛЬ:ПАРОЛЬ@host.docker.internal:5432/steppe_sentinel
 ```
 
-В этом случае заранее создай базу и пользователя на внешнем сервере. Локальный контейнер `postgres` всё равно запустится из-за текущей схемы Docker Compose, но backend будет использовать адрес из `DATABASE_URL`.
+Заранее создайте базу и пользователя на внешнем сервере. Локальный контейнер `postgres` всё равно запустится из-за текущей схемы Docker Compose, но backend будет использовать адрес из `DATABASE_URL`.
 
-## Как подключить свой Copernicus
+## Подключение Copernicus
 
-Арсений, сначала зарегистрируйся в Copernicus Data Space Ecosystem. В личном кабинете создай OAuth/API client типа Client Credentials. Сервис выдаст два значения:
+Зарегистрируйтесь в Copernicus Data Space Ecosystem. В личном кабинете создайте OAuth/API client типа Client Credentials. Сервис выдаст два значения: Client ID и Client Secret.
 
-- Client ID;
-- Client Secret.
-
-Запиши их только в `.env`:
+Запишите их только в `.env`:
 
 ```dotenv
 DEMO_MODE=false
 NEXT_PUBLIC_DEMO_MODE=false
-COPERNICUS_CLIENT_ID=ВСТАВЬ_СВОЙ_CLIENT_ID
-COPERNICUS_CLIENT_SECRET=ВСТАВЬ_СВОЙ_CLIENT_SECRET
+COPERNICUS_CLIENT_ID=ВСТАВЬТЕ_СВОЙ_CLIENT_ID
+COPERNICUS_CLIENT_SECRET=ВСТАВЬТЕ_СВОЙ_CLIENT_SECRET
 COPERNICUS_TIMEOUT_MS=30000
 ```
 
-После изменения этих значений обязательно пересобери контейнеры:
+После изменения этих значений пересоберите контейнеры:
 
 ```bash
 docker compose up -d --build
@@ -188,16 +188,16 @@ docker compose up -d --build
 
 Если `DEMO_MODE=true`, система работает на демонстрационных данных и не обращается к Copernicus. Если `DEMO_MODE=false`, пустые или неправильные Client ID/Secret приведут к ошибке поиска снимков.
 
-Никогда не записывай Client Secret в README, исходный код или `.env.example`. Если секрет уже публиковался, его нужно отозвать в Copernicus и создать новый.
+Никогда не записывайте Client Secret в README, исходный код или `.env.example`. Если секрет где-то публиковался, отзовите его в Copernicus и создайте новый.
 
 ## Администратор и клиент
 
-Bootstrap-администратор создаётся из:
+Первый администратор создаётся из этих строк:
 
 ```dotenv
-ADMIN_EMAIL=arseniy@example.com
-ADMIN_PASSWORD=ТВОЙ_НАДЁЖНЫЙ_ПАРОЛЬ
-ADMIN_NAME=Арсений
+ADMIN_EMAIL=admin@example.com
+ADMIN_PASSWORD=ВАШ_НАДЁЖНЫЙ_ПАРОЛЬ
+ADMIN_NAME=Администратор
 ```
 
 При каждом запуске backend эта учётная запись получает роль `ADMIN` и пароль из `.env`.
@@ -206,21 +206,19 @@ ADMIN_NAME=Арсений
 
 - `CLIENT` использует карту, Sentinel-2, NDVI/NDMI, ML-заключения и отчёты;
 - `ADMIN` имеет те же возможности и дополнительно видит раздел «Пользователи»;
-- новая самостоятельная регистрация всегда создаёт `CLIENT`;
+- самостоятельная регистрация всегда создаёт `CLIENT`;
 - администратор может назначать роли и блокировать пользователей;
 - последнего активного администратора нельзя заблокировать или сделать клиентом.
 
 ## Запуск проекта
 
-Из корня проекта выполни:
-
 ```bash
 docker compose up -d --build
 ```
 
-Первый запуск может занять несколько минут. Docker скачает образы, соберёт frontend/backend/worker, создаст базу и применит миграции.
+Первый запуск может занять несколько минут: Docker скачает образы, соберёт frontend/backend/worker, создаст базу и применит миграции.
 
-Проверить состояние:
+Проверьте состояние:
 
 ```bash
 docker compose ps
@@ -230,11 +228,11 @@ docker compose ps
 
 После запуска:
 
-- сайт: http://localhost:3000;
-- API: http://localhost:4000/api;
-- документация API: http://localhost:4000/api/docs.
+- сайт: http://localhost:3000
+- API: http://localhost:4000/api
+- документация API: http://localhost:4000/api/docs
 
-Войди с `ADMIN_EMAIL` и `ADMIN_PASSWORD`, которые указаны в твоём `.env`.
+Войдите с `ADMIN_EMAIL` и `ADMIN_PASSWORD` из вашего `.env`.
 
 ## Остановка и повторный запуск
 
@@ -250,17 +248,17 @@ docker compose down
 docker compose up -d
 ```
 
-Команда `docker compose down -v` удаляет тома вместе с базой PostgreSQL. Не используй ключ `-v`, если данные нужно сохранить.
+Команда `docker compose down -v` удаляет тома вместе с базой PostgreSQL. Не используйте ключ `-v`, если данные нужно сохранить.
 
 ## Полезные команды
 
-Показать логи backend:
+Логи backend:
 
 ```bash
 docker compose logs -f backend
 ```
 
-Показать логи worker:
+Логи worker:
 
 ```bash
 docker compose logs -f worker
@@ -272,7 +270,7 @@ docker compose logs -f worker
 docker compose up -d --build
 ```
 
-Запустить проверки исходного кода:
+Проверки исходного кода (нужны только разработчикам, требуется установленный Node.js):
 
 ```bash
 npm install
@@ -296,8 +294,6 @@ npm run build
 
 ### Сайт не открывается
 
-Проверь:
-
 ```bash
 docker compose ps
 docker compose logs --tail 100 backend
@@ -306,19 +302,17 @@ docker compose logs --tail 100 frontend
 
 ### Backend не подключается к PostgreSQL
 
-Проверь, что `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD` совпадают с данными внутри `DATABASE_URL`. Для Docker используй хост `postgres`, а не `localhost`.
+Проверьте, что `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD` совпадают с данными внутри `DATABASE_URL`. Для Docker используйте хост `postgres`, а не `localhost`.
 
 ### Copernicus возвращает 401 или 403
 
-Обычно неверны Client ID или Client Secret. Создай новый OAuth client и пересобери backend/worker.
+Обычно неверны Client ID или Client Secret. Создайте новый OAuth client и пересоберите проект.
 
 ### Copernicus возвращает ошибку размера пикселя
 
-Это означает, что слишком большой полигон запрашивается с недостаточным размером выходного изображения. Worker должен автоматически подбирать допустимые размеры, но очень большой полигон лучше разделить на несколько территорий.
+Слишком большой полигон запрашивается с недостаточным размером выходного изображения. Worker должен автоматически подбирать допустимые размеры, но очень большой полигон лучше разделить на несколько территорий.
 
 ### После изменения `.env` ничего не изменилось
-
-Пересобери контейнеры:
 
 ```bash
 docker compose up -d --build
@@ -326,8 +320,8 @@ docker compose up -d --build
 
 ### Нужно полностью начать заново
 
-Сначала сделай резервную копию. Удаление Docker volume уничтожит пользователей, полигоны, статистику и растры без возможности восстановления.
+Сначала сделайте резервную копию. Удаление Docker volume уничтожит пользователей, полигоны, статистику и растры без возможности восстановления.
 
-## Важное напоминание для Арсения
+## С чего начать
 
-Арсений, для первого знакомства начинай с `DEMO_MODE=true`. Когда карта, регистрация и обработка заработают, добавь свой Client ID/Secret Copernicus, переключи `DEMO_MODE=false` и пересобери проект. Так проще понять, связана ли возможная ошибка с проектом или с внешним сервисом Copernicus.
+Для первого знакомства используйте `DEMO_MODE=true`. Когда карта, регистрация и обработка заработают, добавьте свои Client ID/Secret Copernicus, переключите `DEMO_MODE=false` и пересоберите проект. Так проще понять, связана ли ошибка с проектом или с внешним сервисом Copernicus.
